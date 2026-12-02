@@ -1,0 +1,64 @@
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+    volumes:
+      - wp_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -uroot -proot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  wordpress:
+    image: wordpress:6.7-php8.2-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WP_PORT:-8080}:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DEBUG: 1
+      SUPPORT_CENTER_DEV_SERVER: "${SUPPORT_CENTER_DEV_SERVER:-}"
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_DEBUG_LOG', true );
+        define( 'WP_DEBUG_DISPLAY', false );
+        if ( getenv( 'SUPPORT_CENTER_DEV_SERVER' ) ) {
+            define( 'SUPPORT_CENTER_DEV_SERVER', getenv( 'SUPPORT_CENTER_DEV_SERVER' ) );
+        }
+    volumes:
+      - wp_core_data:/var/www/html
+      - ../support-center:/var/www/html/wp-content/plugins/support-center
+
+  wpcli:
+    image: wordpress:cli-php8.2
+    profiles: ["cli"]
+    user: "33:33"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+      WP_PORT: "${WP_PORT:-8080}"
+      WP_CLI_CACHE_DIR: /tmp/.wp-cli
+    volumes:
+      - wp_core_data:/var/www/html
+      - ../support-center:/var/www/html/wp-content/plugins/support-center
+      - ./scripts:/scripts:ro
+
+volumes:
+  wp_db_data:
+  wp_core_data:

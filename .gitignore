@@ -38,6 +38,15 @@ wp-config.php
 # Reference files
 reference/
 
+# Node, frontend build & plugin release artifacts
+node_modules/
+dist/
+*.zip
+support-center/assets/dist/
+.DS_Store
+.env
+.env.local
+
 # All plugins
 #
 # Note: If you wish to whitelist plugins,

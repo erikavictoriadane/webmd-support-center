@@ -1,0 +1,27 @@
+{
+  "name": "support-center",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:up": "bash scripts/docker-env.sh up",
+    "dev:down": "bash scripts/docker-env.sh down",
+    "dev:reset": "bash scripts/docker-env.sh reset",
+    "dev:logs": "bash scripts/docker-env.sh logs",
+    "wp": "bash scripts/docker-env.sh wp",
+    "dev:frontend": "vite --config frontend/vite.config.ts",
+    "build:frontend": "vite build --config frontend/vite.config.ts",
+    "typecheck": "tsc --noEmit -p frontend/tsconfig.json",
+    "package:plugin": "npm run build:frontend && node scripts/package-plugin.mjs"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}
