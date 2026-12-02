@@ -7,19 +7,32 @@
     "dev:down": "bash scripts/docker-env.sh down",
     "dev:reset": "bash scripts/docker-env.sh reset",
     "dev:logs": "bash scripts/docker-env.sh logs",
+    "dev:seed": "bash scripts/docker-env.sh seed",
+    "dev:seed:reworked": "bash scripts/docker-env.sh seed-reworked",
     "wp": "bash scripts/docker-env.sh wp",
     "dev:frontend": "vite --config frontend/vite.config.ts",
     "build:frontend": "vite build --config frontend/vite.config.ts",
+    "build:admin": "vite build --config frontend/vite.admin.config.ts",
+    "build:all": "npm run build:frontend && npm run build:admin",
     "typecheck": "tsc --noEmit -p frontend/tsconfig.json",
-    "package:plugin": "npm run build:frontend && node scripts/package-plugin.mjs"
+    "package:plugin": "npm run build:all && node scripts/package-plugin.mjs"
   },
   "dependencies": {
+    "@tiptap/extension-image": "^3.35.1",
+    "@tiptap/extension-table": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "dompurify": "^3.5.0",
+    "marked": "^18.4.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
+    "@types/dompurify": "^3.0.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/turndown": "^5.0.6",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.2",
     "vite": "^6.0.0"

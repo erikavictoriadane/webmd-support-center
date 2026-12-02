@@ -11,10 +11,15 @@ const manifestCandidates = [
   path.join(rootDir, 'support-center/assets/dist/.vite/manifest.json'),
   path.join(rootDir, 'support-center/assets/dist/manifest.json'),
 ];
+const adminManifestCandidates = [
+  path.join(rootDir, 'support-center/assets/admin/dist/.vite/manifest.json'),
+  path.join(rootDir, 'support-center/assets/admin/dist/manifest.json'),
+];
 
 const hasManifest = manifestCandidates.some((candidate) => fs.existsSync(candidate));
-if (!hasManifest) {
-  console.error('Error: Built Vite manifest not found in support-center/assets/dist/. Run `npm run build:frontend` first.');
+const hasAdminManifest = adminManifestCandidates.some((candidate) => fs.existsSync(candidate));
+if (!hasManifest || !hasAdminManifest) {
+  console.error('Error: Built Vite manifests not found. Run `npm run build:all` first.');
   process.exit(1);
 }
 

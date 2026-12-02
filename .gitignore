@@ -43,6 +43,7 @@ node_modules/
 dist/
 *.zip
 support-center/assets/dist/
+support-center/assets/admin/dist/
 .DS_Store
 .env
 .env.local
