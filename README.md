@@ -18,9 +18,9 @@ A **brand-agnostic**, Markdown-powered Support Center WordPress plugin with a de
    npm install
    ```
 
-2. **Build the plugin frontend assets:**
+2. **Build the plugin frontend and admin editor assets:**
    ```bash
-   npm run build:frontend
+   npm run build:all
    ```
 
 3. **Start the local WordPress Subdirectory Multisite stack:**
@@ -42,16 +42,21 @@ A **brand-agnostic**, Markdown-powered Support Center WordPress plugin with a de
 | **Subsite WP REST API** | `http://localhost:8080/learnmore/wp-json/wp/v2/` |
 
 - **Default WP Admin Credentials:** `admin` / `password`
-- Override the port if needed with `WP_PORT=8081 npm run dev:up`.
+- Override the host or port if needed (e.g., for Tailscale/LAN remote preview):
+  ```bash
+  WP_HOST=<your-tailscale-or-lan-ip> npm run dev:up
+  WP_HOST=<your-tailscale-or-lan-ip> npm run dev:seed
+  ```
+  *(Or `WP_PORT=8081 npm run dev:up`.)*
 
 ---
 
 ## Development Workflows
 
 ### Production Asset Build (Default)
-Compiles hashed JS/CSS bundles and `.vite/manifest.json` into `support-center/assets/dist/` (mounted live inside the container):
+Compiles hashed JS/CSS bundles and `.vite/manifest.json` into `support-center/assets/dist/` (public reader) and `support-center/assets/admin/dist/` (admin visual editor), mounted live inside the container:
 ```bash
-npm run build:frontend
+npm run build:all
 ```
 
 ### Vite HMR Dev Mode
@@ -70,12 +75,30 @@ To return to compiled manifest assets, restart with `npm run dev:up` (without `S
 npm run typecheck
 ```
 
-### WP-CLI Helper
+### WP-CLI & Sample Content Seeding
 Run any WP-CLI command against the running container:
 ```bash
 npm run wp -- site list
 npm run wp -- plugin list --url=http://localhost:8080/learnmore
 ```
+
+Seed the 6 brand-agnostic sample Markdown articles from `dev/seed-data/` (idempotent—safe to re-run):
+```bash
+npm run dev:seed
+```
+
+### Content Model, REST Endpoints & Per-Site Settings
+- **Custom Post Type & Taxonomies:** `support_article` (`/wp-json/wp/v2/support-articles`), `support_category` (`/wp-json/wp/v2/support-categories`), and `support_tag` (`/wp-json/wp/v2/support-tags`), with REST-exposed `_sc_*` meta fields (`_sc_markdown_body`, `_sc_order`, `_sc_featured`, `_sc_media_type`, `_sc_video_url`, `_sc_gallery_images`, `_sc_related_articles`).
+- **WP Admin Editor:** Each `Support Article` includes a Google-Docs-style visual Tiptap editor with a live formatting toolbar, WordPress Media Library image picker, video embed blocks, and a Visual/Markdown toggle, plus a details sidebar metabox and sortable admin list columns.
+- **Per-Site Settings (`Settings → Support Center`):** Configure hero title/subtitle, search placeholder, `--sc-*` color tokens, optional bottom CTA banner, `header_offset_px` (to clear fixed host headers without modifying the header), `max_width_px`, and hybrid routing (`?article=<slug>` default or clean `/<support-page>/<slug>/` paths).
+- **Header-Preserving Mounting:** `[support_center]` owns only the `<main>` body area. An optional **Support Center (Full Width)** page template preserves the active theme's header and footer (`get_header()` / `get_footer()` or block template parts).
+
+### Optional CSS Hazard Stress-Test Harness
+Simulate aggressive host-theme global CSS overrides (`html, body { font-size: 20px; }`, `ul { list-style-type: none !important; }`, `.button:hover { ... !important; }`, and a fixed `70px` top bar) locally without modifying `support-center/`:
+```bash
+SUPPORT_CENTER_CSS_HARNESS=1 npm run dev:up
+```
+Restart with `npm run dev:up` to disable the harness.
 
 ### Stop or Reset Docker Stack
 ```bash

@@ -3,6 +3,14 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 COMPOSE_FILE="${ROOT_DIR}/dev/docker-compose.yml"
+export WP_HOST="${WP_HOST:-localhost}"
+export WP_PORT="${WP_PORT:-8080}"
+
+if [[ "$WP_PORT" == "80" ]]; then
+  SITE_BASE_URL="http://${WP_HOST}"
+else
+  SITE_BASE_URL="http://${WP_HOST}:${WP_PORT}"
+fi
 
 if docker compose version >/dev/null 2>&1; then
   COMPOSE_CMD=(docker compose -f "$COMPOSE_FILE")
@@ -11,6 +19,11 @@ elif [[ -x "/Applications/Docker.app/Contents/Resources/cli-plugins/docker-compo
 else
   echo "Error: Neither 'docker compose' nor Docker Desktop's docker-compose plugin was found." >&2
   exit 1
+fi
+
+PREVIEW_COMPOSE_FILE="${ROOT_DIR}/reference/preview-theme/docker-compose.preview.yml"
+if [[ -f "$PREVIEW_COMPOSE_FILE" ]]; then
+  COMPOSE_CMD+=(-f "$PREVIEW_COMPOSE_FILE")
 fi
 
 ensure_docker_running() {
@@ -63,8 +76,24 @@ case "$cmd" in
     ensure_docker_running
     "${COMPOSE_CMD[@]}" run --rm wpcli "$@"
     ;;
+  seed)
+    ensure_docker_running
+    "${COMPOSE_CMD[@]}" run --rm -e SC_SEED_PRUNE=1 wpcli eval-file /scripts/seed-articles.php --url="${SITE_BASE_URL}/learnmore"
+    ;;
+  seed-reworked)
+    ensure_docker_running
+    if [[ ! -d "${ROOT_DIR}/reference/reworked-content/articles" ]]; then
+      echo "Error: Reworked content directory not found at ${ROOT_DIR}/reference/reworked-content/articles" >&2
+      exit 1
+    fi
+    "${COMPOSE_CMD[@]}" run --rm \
+      -v "${ROOT_DIR}/reference:/reference:ro" \
+      -e SC_SEED_DIR=/reference/reworked-content/articles \
+      -e SC_SEED_PRUNE=1 \
+      wpcli eval-file /scripts/seed-articles.php --url="${SITE_BASE_URL}/learnmore"
+    ;;
   *)
-    echo "Usage: $0 {up|down|reset|logs|wp <args...>}" >&2
+    echo "Usage: $0 {up|down|reset|logs|seed|seed-reworked|wp <args...>}" >&2
     exit 1
     ;;
 esac

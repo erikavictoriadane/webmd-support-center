@@ -1,11 +1,12 @@
 #!/bin/sh
 set -eu
 
+WP_HOST="${WP_HOST:-localhost}"
 WP_PORT="${WP_PORT:-8080}"
 if [ "$WP_PORT" = "80" ]; then
-  SITE_HOST="localhost"
+  SITE_HOST="${WP_HOST}"
 else
-  SITE_HOST="localhost:${WP_PORT}"
+  SITE_HOST="${WP_HOST}:${WP_PORT}"
 fi
 SITE_URL="http://${SITE_HOST}"
 LEARNMORE_URL="${SITE_URL}/learnmore"
@@ -30,9 +31,16 @@ if ! wp core is-installed >/dev/null 2>&1; then
     --admin_password="password" \
     --admin_email="admin@example.com" \
     --skip-email
+else
+  OLD_DOMAIN="$(wp config get DOMAIN_CURRENT_SITE 2>/dev/null || true)"
+  if [ -n "$OLD_DOMAIN" ] && [ "$OLD_DOMAIN" != "$SITE_HOST" ]; then
+    echo "Updating Multisite domain from ${OLD_DOMAIN} to ${SITE_HOST}..."
+    wp search-replace "http://${OLD_DOMAIN}" "http://${SITE_HOST}" --network --all-tables-with-prefix --precise --skip-columns=guid >/dev/null
+    wp db query "UPDATE wp_site SET domain = '${SITE_HOST}'; UPDATE wp_blogs SET domain = '${SITE_HOST}';" >/dev/null
+  fi
 fi
 
-# Ensure port is preserved in DOMAIN_CURRENT_SITE when running on non-80 port.
+# Ensure host/port is preserved in DOMAIN_CURRENT_SITE.
 wp config set DOMAIN_CURRENT_SITE "${SITE_HOST}" --type=constant >/dev/null
 
 echo "Writing WordPress Subdirectory Multisite .htaccess..."
