@@ -15,18 +15,88 @@ define( 'SUPPORT_CENTER_FILE', __FILE__ );
 define( 'SUPPORT_CENTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SUPPORT_CENTER_URL', plugin_dir_url( __FILE__ ) );
 
+require_once SUPPORT_CENTER_PATH . 'includes/content-model.php';
+require_once SUPPORT_CENTER_PATH . 'includes/settings.php';
+require_once SUPPORT_CENTER_PATH . 'includes/metabox.php';
+require_once SUPPORT_CENTER_PATH . 'includes/routing.php';
+
+/**
+ * Flush rewrite rules after registering CPT, taxonomies, and routing rules on activation.
+ */
+function support_center_activate(): void {
+	support_center_register_content_model();
+	support_center_register_rewrite_rules();
+	flush_rewrite_rules();
+}
+register_activation_hook( __FILE__, 'support_center_activate' );
+
+/**
+ * Clean up rewrite rules on plugin deactivation.
+ */
+function support_center_deactivate(): void {
+	flush_rewrite_rules();
+}
+register_deactivation_hook( __FILE__, 'support_center_deactivate' );
+
 /**
  * Return brand-agnostic runtime configuration exposed to the frontend app.
  *
  * @return array<string, mixed>
  */
 function support_center_get_frontend_config(): array {
+	$settings = support_center_get_settings();
+	$page_id  = support_center_detect_support_page_id();
+
+	$base_url = '';
+	if ( $page_id > 0 ) {
+		$base_url = (string) get_permalink( $page_id );
+	} elseif ( is_singular() ) {
+		$base_url = (string) get_permalink();
+	} else {
+		$base_url = home_url( '/' );
+	}
+
+	$base_path = (string) wp_parse_url( $base_url, PHP_URL_PATH );
+	if ( '' === $base_path ) {
+		$base_path = '/';
+	}
+
 	return array(
-		'restUrl'     => esc_url_raw( rest_url() ),
-		'siteUrl'     => esc_url_raw( home_url( '/' ) ),
-		'blogId'      => get_current_blog_id(),
-		'isMultisite' => is_multisite(),
-		'version'     => SUPPORT_CENTER_VERSION,
+		'restUrl'            => esc_url_raw( rest_url() ),
+		'siteUrl'            => esc_url_raw( home_url( '/' ) ),
+		'basePath'           => $base_path,
+		'blogId'             => get_current_blog_id(),
+		'isMultisite'        => is_multisite(),
+		'version'            => SUPPORT_CENTER_VERSION,
+		'postType'           => 'support_article',
+		'restEndpoint'       => esc_url_raw( rest_url( 'wp/v2/support-articles' ) ),
+		'categoriesEndpoint' => esc_url_raw( rest_url( 'wp/v2/support-categories' ) ),
+		'tagsEndpoint'       => esc_url_raw( rest_url( 'wp/v2/support-tags' ) ),
+		'routingMode'        => (string) $settings['routing_mode'],
+		'initialArticleSlug' => support_center_get_initial_article_slug(),
+		'ui'                 => array(
+			'heroTitle'         => (string) $settings['hero_title'],
+			'heroSubtitle'      => (string) $settings['hero_subtitle'],
+			'searchPlaceholder' => (string) $settings['search_placeholder'],
+			'headerOffsetPx'    => (int) $settings['header_offset_px'],
+			'maxWidthPx'        => (int) $settings['max_width_px'],
+		),
+		'theme'              => array(
+			'primary'      => (string) $settings['color_primary'],
+			'primaryHover' => (string) $settings['color_primary_hover'],
+			'surface'      => (string) $settings['color_surface'],
+			'surfaceMuted' => (string) $settings['color_surface_muted'],
+			'text'         => (string) $settings['color_text'],
+			'muted'        => (string) $settings['color_muted'],
+			'border'       => (string) $settings['color_border'],
+		),
+		'cta'                => array(
+			'enabled'     => (bool) $settings['cta_enabled'],
+			'heading'     => (string) $settings['cta_heading'],
+			'body'        => (string) $settings['cta_body'],
+			'buttonLabel' => (string) $settings['cta_button_label'],
+			'buttonUrl'   => (string) $settings['cta_button_url'],
+		),
 	);
 }
 
@@ -39,7 +109,7 @@ function support_center_get_frontend_config(): array {
  * @return string
  */
 function support_center_filter_script_loader_tag( string $tag, string $handle, string $src ): string {
-	$module_handles = array( 'support-center-app', 'support-center-vite-client' );
+	$module_handles = array( 'support-center-app', 'support-center-vite-client', 'support-center-admin-editor' );
 	if ( ! in_array( $handle, $module_handles, true ) ) {
 		return $tag;
 	}
@@ -201,6 +271,6 @@ function support_center_enqueue_assets(): void {
 function support_center_render_shortcode(): string {
 	support_center_enqueue_assets();
 
-	return '<div id="support-center-root" class="sc-root"></div>';
+	return '<div id="support-center-root" class="sc-root" style="' . esc_attr( support_center_get_root_style_attr() ) . '"></div>';
 }
 add_shortcode( 'support_center', 'support_center_render_shortcode' );
