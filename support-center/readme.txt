@@ -9,4 +9,4 @@ Brand-agnostic, Markdown-powered support center knowledge base plugin for WordPr
 
 == Description ==
 
-Provides the `support_article` custom post type, `support_category` and `support_tag` taxonomies, a lossless raw Markdown metabox with Edit/Preview tabs, per-site `Settings -> Support Center` configuration, and the `[support_center]` shortcode (plus an optional header-preserving full-width page template) to mount a decoupled frontend application backed by the WordPress REST API. Designed for WordPress Multisite portability with zero hardcoded branding.
+Provides the `support_article` custom post type, `support_category` and `support_tag` taxonomies, a Google-Docs-style Tiptap visual editor with Visual/Markdown tabs (storing lossless Markdown in `_sc_markdown_body`, with WordPress Media Library image insertion, inline video embeds, and GFM tables), per-site `Settings -> Support Center` configuration, and the `[support_center]` shortcode (plus an optional header-preserving full-width page template) to mount a decoupled frontend application backed by the WordPress REST API. Designed for WordPress Multisite portability with zero hardcoded branding.

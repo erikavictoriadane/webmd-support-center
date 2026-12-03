@@ -32,7 +32,7 @@ WordPress Multisite splits responsibilities between **Network Super Admin** and 
 | Install or network-enable a theme | **Network Super Admin** | `My Sites → Network Admin → Themes` (or `Sites → Edit → Themes`) |
 | Activate a theme on the subsite | **Subsite Admin** *(or Super Admin)* | Subsite `Appearance → Themes` |
 | Activate **Support Center** on that subsite | **Subsite Admin** *(or Super Admin)* | Subsite `Plugins → Installed Plugins` |
-| Create the page, navigation menu, settings, and articles | **Subsite Admin** | Subsite `Pages`, `Appearance`, `Settings → Support Center`, `Support Articles` |
+| Create the page, navigation menu, settings, and articles | **Subsite Admin** | Subsite `Pages`, `Appearance`, `Settings → Support Center`, `Support Center` |
 
 > [!IMPORTANT]
 > `[support_center]` renders **only the `<main>` body area** of your Support Center page. It automatically inherits your active theme's header, navigation menu, footer, and site-wide scripts (analytics, cookie consent, etc.), while isolating all Support Center CSS inside `#support-center-root`.
@@ -41,7 +41,7 @@ WordPress Multisite splits responsibilities between **Network Super Admin** and 
 
 ### Prerequisites & Getting `support-center.zip`
 
-The WordPress web server only needs standard **PHP (8.0+)** and WordPress **6.2+** — **no Node.js or build tools are required on the WordPress server**.
+The WordPress web server only needs standard **PHP (8.1+)** and WordPress **6.5+** — **no Node.js or build tools are required on the WordPress server**.
 
 If you are building the release `.zip` from this repository locally:
 
@@ -67,7 +67,7 @@ dist/support-center.zip
 3. Click **Add New** (or **Add Plugin**).
 4. Click **Upload Plugin** → **Choose File** → select `support-center.zip` → click **Install Now**.
 5. **Do NOT click "Network Activate"** if you only want Support Center on specific subsites (click **Return to Plugin Installer** instead).
-   - *Why:* Leave it inactive at the network level so individual subsites opt in independently without adding `Support Articles` menus to unrelated subsites.
+   - *Why:* Leave it inactive at the network level so individual subsites opt in independently without adding `Support Center` menus to unrelated subsites.
 
 #### Upgrading Later Without Data Loss
 When uploading a newer `support-center.zip` in **Network Admin → Plugins → Add New → Upload Plugin**, WordPress detects the existing folder and prompts **"Replace current with uploaded"**. Replacing it updates the plugin files while preserving all `support_article` posts, categories, tags, media, and per-site `Settings → Support Center` options.
@@ -103,7 +103,7 @@ Because Support Center inherits your host theme's header and footer, your target
 2. Go to **Plugins → Installed Plugins**.
 3. Find **Support Center** and click **Activate** *(only on this subsite)*.
 4. Confirm two new entries appear in the left WP Admin sidebar:
-   - **Support Articles** (with *All Support Articles*, *Add New*, *Categories*, and *Tags*)
+   - **Support Center** (with *All Articles*, *Add New*, *Categories*, and *Tags*)
    - **Settings → Support Center**
 
 ---
@@ -178,10 +178,10 @@ Click **Save Changes** when finished.
 ### Step 6 — Subsite Admin: Create Categories, Tags & Publish Articles
 
 #### 6A. Create Categories & Tags First
-1. Go to **Support Articles → Categories** and create your top-level sections (categories automatically appear as filter pills sorted by order/count once articles are assigned).
-2. Optionally go to **Support Articles → Tags** to create cross-cutting topic chips.
+1. Go to **Support Center → Categories** and create your top-level sections (categories automatically appear as filter pills sorted by order/count once articles are assigned).
+2. Optionally go to **Support Center → Tags** to create cross-cutting topic chips.
 
-#### 6B. Write & Format Articles (`Support Articles → Add New`)
+#### 6B. Write & Format Articles (`Support Center → Add New`)
 The `support_article` post type uses a classic WordPress editor layout tailored for clean Markdown storage:
 
 1. **Title & Excerpt:** Enter the article **Title** (displayed on cards and the reader header) and optional **Excerpt** (displayed as the card summary and intro subtitle).
@@ -212,7 +212,7 @@ The `support_article` post type uses a classic WordPress editor layout tailored 
 2. Confirm your host theme's **header and footer** surround the Support Center cleanly, search & category filters work, and clicking an article opens the reader + right-hand *"On This Page"* table of contents.
 3. Verify unauthenticated WP REST access returns HTTP `200`:
    - `https://example.com/<subsite>/wp-json/wp/v2/support-articles?per_page=100&_embed=1`
-4. Verify **Multisite isolation**: check another subsite where the plugin is **not** activated — `Support Articles` should not appear in its admin, and `/wp-json/wp/v2/support-articles` should return `404`.
+4. Verify **Multisite isolation**: check another subsite where the plugin is **not** activated — `Support Center` should not appear in its admin, and `/wp-json/wp/v2/support-articles` should return `404`.
 
 #### Common Issues & Fixes
 - **Fixed site navbar covers the hero or section headings:** Increase **Fixed Header Offset (px)** in **Settings → Support Center** to match your navbar height (plus ~`10` px breathing room if desired).
@@ -294,7 +294,7 @@ npm run wp -- site list
 npm run wp -- plugin list --url=http://localhost:8080/learnmore
 ```
 
-Seed the 6 brand-agnostic sample Markdown articles from `dev/seed-data/` (idempotent—safe to re-run):
+Seed the 6 brand-agnostic sample Markdown articles from `dev/seed-data/` (idempotent with `SC_SEED_PRUNE=1` to keep the sample set clean—safe to re-run):
 ```bash
 npm run dev:seed
 ```
